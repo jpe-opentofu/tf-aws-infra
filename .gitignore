@@ -1,0 +1,187 @@
+# Terraform files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+*.tfvars
+*.tfvars.json
+# Specifically protect local configuration
+terraform.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Terraform lock file - include this for consistency
+# Uncomment to exclude if needed for different provider versions across environments
+# .terraform.lock.hcl
+
+# SSH keys and certificates
+*.pem
+*.key
+*_rsa*
+*_dsa*
+*_ecdsa*
+*_ed25519*
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+*.crt
+*.p12
+*.pfx
+
+# AWS credentials and config
+.aws/
+aws-credentials
+*.aws
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+SECRETS_SETUP.md
+
+# Environment-specific documentation (contains sensitive setup info)
+docs/DOPPLER.md
+docs/secrets-management.md
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS specific files
+*.log
+*.tmp
+*.temp
+.cache/
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Local development files
+local/
+temp/
+tmp/
+.local/
+.docs/
+
+# Local context files with sensitive data (never commit)
+# Note: Real infrastructure context is maintained in a separate private repository
+*_LOCAL.md
+*.local.*
+
+# Ansible files
+.ansible/
+ansible/inventory/hosts.yml
+ansible/.molecule/
+ansible/roles/*/.molecule/
+*.retry
+
+# Timing script results (don't commit execution measurements)
+scripts/timing-results.txt
+
+# direnv cache (nix-direnv)
+.direnv/
+
+# Shared AI workflow runtime checkout (checked out by CI into .ai-workflows/ at runtime)
+.ai-workflows/
+
+# Claude Code repo-scoped MCP server config. NOT committed because it
+# auto-executes on agent load — committing would silently spawn the listed
+# MCP servers (terraform-mcp-server, bunx-fetched AWS tools, etc.) for every
+# contributor without review or version pinning. Contributors who want MCP
+# tooling in this repo should create their own .mcp.json locally.
+.mcp.json
+
+# Live deployment config — contains real node names, VM inventory, and ZFS pool names.
+# Private desired-state input — lives in the on-prem `s3` store, fetched by terragrunt
+# (see agentsmd/rules/infra/deployment-json-source-of-truth.md). Repo keeps only the example.
+deployment.json
+
+# ---------------------------------------------------------------------
+# dryvist org-default: secrets, credentials & AI-assistant local state
+# Source of truth: JacobPEvans/.github -> configs/gitignore (PR #43).
+# Carve-outs intentionally absent (committed by convention): .envrc,
+# *.sops.*, .terraform.lock.hcl
+# ---------------------------------------------------------------------
+
+# Environment files (committed examples kept via negation)
+.env.local
+.env.*.local
+!.env.*.example
+
+# Private keys & certificates
+*.ppk
+id_rsa
+id_ed25519
+
+# Ansible Vault
+*.vault
+vault.yml
+vault.yaml
+.vault_pass
+.vault_password
+.vault-pass*
+.vault-password*
+
+# Generic secret material
+secrets.yml
+secrets.yaml
+*.secrets.yml
+*.secrets.yaml
+secrets.dec.yaml
+*credentials*
+
+# Cloud provider credentials
+.azure/
+gcloud-credentials.json
+kubeconfig
+*.kubeconfig
+
+# Local credential caches
+doppler.json
+.doppler/
+
+# Terraform / OpenTofu state & tfvars are secret-bearing
+**/.terraform/*
+# `*.tfplan` misses the conventional output name. `-out=tfplan` has no
+# extension, so the most common plan file in practice was NOT ignored, nor were
+# `tfplan.out` / `plan.out`. A local plan holds resolved variable values in
+# cleartext, and even a remote-plan pointer carries the backend hostname.
+*.tfplan
+tfplan*
+plan.out
+!*.tfvars.example
+
+# AI assistant machine-local state (committed .claude/settings.json, rules, CLAUDE.md stay)
+.claude/settings.local.json
+.claude/.credentials.json
+.claude/projects/
+.claude/shell-snapshots/
+.claude/statsig/
+.claude/todos/
+.claude/local/
+.claude/worktrees/
+.claude-wt/
+CLAUDE.local.md
+.CLAUDE.local.md
+GEMINI.local.md
+AGENTS.local.md
+.aider*
+.specstory/
+.worktrees/
+worktrees/
+.omo/
+patch.md

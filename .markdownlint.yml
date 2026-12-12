@@ -1,0 +1,17 @@
+# Markdownlint configuration for terraform-proxmox repository
+# Canonical source: JacobPEvans/.github root .markdownlint-cli2.yaml (config block).
+# Delta from canon: MD013 tables:false (canon: tables:true, strict:true) and
+# MD024 siblings_only:true (canon leaves MD024 strict-by-default).
+# See https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+
+# Default state for all rules
+default: true
+
+# Extend line length
+MD013:
+  line_length: 160
+  tables: false
+
+# Allow duplicate headers in CHANGELOG files (standard changelog format)
+MD024:
+  siblings_only: true

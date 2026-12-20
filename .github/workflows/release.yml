@@ -1,0 +1,14 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  release:
+    uses: JacobPEvans/.github/.github/workflows/_release.yml@v1
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    secrets:
+      GH_ACTION_RELEASE_PLEASE_PRIVATE_KEY: ${{ secrets.GH_ACTION_RELEASE_PLEASE_PRIVATE_KEY }}

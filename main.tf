@@ -16,7 +16,8 @@ terraform {
       version = "6.75.0"
     }
     vault = {
-      source = "hashicorp/vault"
+      source  = "hashicorp/vault"
+      version = "5.13.0"
     }
   }
 }

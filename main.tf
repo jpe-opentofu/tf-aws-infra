@@ -116,7 +116,7 @@ module "acme_iam" {
   route53_zone_ids    = var.acme_route53_zone_ids
 }
 
-# Cold archive buckets for encrypted backups. bootstrap/cold-archive-roles.yaml
+# Cold archive buckets for encrypted backups. bootstrap/cold-archive-roles
 # creates the two access roles; the flag stays off until they exist.
 module "cold_archive" {
   count  = var.enable_cold_archive ? 1 : 0

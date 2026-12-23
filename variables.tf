@@ -188,7 +188,7 @@ variable "environment" {
 # Cold archive
 
 variable "enable_cold_archive" {
-  description = "Manage the cold archive buckets. Needs the roles from bootstrap/cold-archive-roles.yaml."
+  description = "Manage the cold archive buckets. Needs the roles from bootstrap/cold-archive-roles."
   type        = bool
   default     = false
 }
@@ -196,7 +196,7 @@ variable "enable_cold_archive" {
 variable "openbao_cold_archive_role" {
   description = "OpenBao AWS role that mints the session managing the cold archive buckets"
   type        = string
-  default     = "openbao-cold-archive-deployer"
+  default     = "cold-archive-deployer"
 }
 
 variable "cold_archive_bucket_names" {

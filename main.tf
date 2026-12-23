@@ -66,6 +66,24 @@ provider "aws" {
   token      = var.enable_acme_iam ? one(ephemeral.vault_aws_access_credentials.acme_iam[*].security_token) : ephemeral.vault_aws_access_credentials.route53.security_token
 }
 
+# Third session, for the cold archive buckets only.
+ephemeral "vault_aws_access_credentials" "cold_archive" {
+  count  = var.enable_cold_archive ? 1 : 0
+  mount  = var.openbao_aws_mount
+  role   = var.openbao_cold_archive_role
+  type   = "sts"
+  region = var.aws_region
+  ttl    = var.openbao_aws_ttl
+}
+
+provider "aws" {
+  alias      = "cold_archive"
+  region     = var.aws_region
+  access_key = var.enable_cold_archive ? one(ephemeral.vault_aws_access_credentials.cold_archive[*].access_key) : ephemeral.vault_aws_access_credentials.route53.access_key
+  secret_key = var.enable_cold_archive ? one(ephemeral.vault_aws_access_credentials.cold_archive[*].secret_key) : ephemeral.vault_aws_access_credentials.route53.secret_key
+  token      = var.enable_cold_archive ? one(ephemeral.vault_aws_access_credentials.cold_archive[*].security_token) : ephemeral.vault_aws_access_credentials.route53.security_token
+}
+
 # Route53 DNS Records module - manages A record for Proxmox VE UI
 module "route53_records" {
   count  = var.enable_route53_dns ? 1 : 0
@@ -98,7 +116,16 @@ module "acme_iam" {
   route53_zone_ids    = var.acme_route53_zone_ids
 }
 
-# Future AWS resources go here:
-# - S3 buckets for backups
-# - CloudWatch alarms
-# - etc.
+# Cold archive buckets for encrypted backups. bootstrap/cold-archive-roles.yaml
+# creates the two access roles; the flag stays off until they exist.
+module "cold_archive" {
+  count  = var.enable_cold_archive ? 1 : 0
+  source = "./modules/cold-archive"
+  providers = {
+    aws = aws.cold_archive
+  }
+
+  bucket_names        = var.cold_archive_bucket_names
+  monthly_budget_usd  = var.cold_archive_monthly_budget_usd
+  budget_alert_emails = var.cold_archive_budget_alert_emails
+}

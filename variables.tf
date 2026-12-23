@@ -184,3 +184,36 @@ variable "environment" {
   type        = string
   default     = "homelab"
 }
+
+# Cold archive
+
+variable "enable_cold_archive" {
+  description = "Manage the cold archive buckets. Needs the roles from bootstrap/cold-archive-roles.yaml."
+  type        = bool
+  default     = false
+}
+
+variable "openbao_cold_archive_role" {
+  description = "OpenBao AWS role that mints the session managing the cold archive buckets"
+  type        = string
+  default     = "openbao-cold-archive-deployer"
+}
+
+variable "cold_archive_bucket_names" {
+  description = "Names of the cold archive buckets"
+  type        = set(string)
+  default     = []
+}
+
+variable "cold_archive_monthly_budget_usd" {
+  description = "Monthly S3 cost of the account, in USD, above which an email is sent"
+  type        = number
+  default     = 10
+}
+
+variable "cold_archive_budget_alert_emails" {
+  description = "Addresses that receive the budget alarm"
+  type        = list(string)
+  default     = []
+  sensitive   = true
+}

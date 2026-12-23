@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Two roles for the cold archive buckets. The deployer manages the buckets and
+  their budget; the writer adds encrypted backups. Neither has any IAM right.
+
+Parameters:
+  BrokerUserName:
+    Type: String
+    Default: openbao-sts-broker
+    Description: Existing IAM user that may assume the roles
+  BoundaryPolicyName:
+    Type: String
+    Default: openbao-workspace-boundary
+    Description: Existing permissions boundary attached to both roles
+
+Resources:
+  Deployer:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: openbao-cold-archive-deployer
+      Description: Manages the cold archive buckets and their budget
+      MaxSessionDuration: 3600
+      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/${BoundaryPolicyName}
+      AssumeRolePolicyDocument: &trust
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:user/${BrokerUserName}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cold-archive-deployer
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Bucket ARNs only, so no object can be read or written. Bucket
+              # policies and ACLs are left out: they could widen the writer.
+              - Sid: ManageArchiveBuckets
+                Effect: Allow
+                Action:
+                  - s3:CreateBucket
+                  - s3:ListBucket
+                  - s3:GetBucket*
+                  - s3:GetAccelerateConfiguration
+                  - s3:GetEncryptionConfiguration
+                  - s3:GetLifecycleConfiguration
+                  - s3:GetReplicationConfiguration
+                  - s3:ListTagsForResource
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:PutBucketTagging
+                  - s3:PutBucketVersioning
+                  - s3:PutEncryptionConfiguration
+                  - s3:PutLifecycleConfiguration
+                  - s3:TagResource
+                Resource: !Sub arn:${AWS::Partition}:s3:::cold-archive-*
+              - Sid: ManageArchiveBudget
+                Effect: Allow
+                Action:
+                  - budgets:ViewBudget
+                  - budgets:ModifyBudget
+                  - budgets:ListTagsForResource
+                Resource: !Sub arn:${AWS::Partition}:budgets::${AWS::AccountId}:budget/cold-archive*
+
+  Writer:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: openbao-cold-archive-writer
+      Description: Adds encrypted backups to the cold archive buckets
+      MaxSessionDuration: 43200
+      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/${BoundaryPolicyName}
+      AssumeRolePolicyDocument: *trust
+      Policies:
+        - PolicyName: cold-archive-writer
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ListArchiveBuckets
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                  - s3:ListBucketMultipartUploads
+                Resource: !Sub arn:${AWS::Partition}:s3:::cold-archive-*
+              - Sid: AddAndReadObjects
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:AbortMultipartUpload
+                  - s3:ListMultipartUploadParts
+                Resource: !Sub arn:${AWS::Partition}:s3:::cold-archive-*/*
+              # restic removes its own lock file after each run. The buckets are
+              # versioned, so this only hides the current version.
+              - Sid: RemoveResticLocks
+                Effect: Allow
+                Action: s3:DeleteObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::cold-archive-*/restic/*/locks/*

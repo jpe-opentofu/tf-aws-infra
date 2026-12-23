@@ -18,7 +18,7 @@ jobs:
     with:
       profile: tofu
       tofu_ci: true
-      tofu_working_directories: '[".", "modules/acme-iam"]'
+      tofu_working_directories: '[".", "modules/acme-iam", "modules/cold-archive"]'
       tofu_test: true
       tofu_security_scan: true
       workflow_lint: true

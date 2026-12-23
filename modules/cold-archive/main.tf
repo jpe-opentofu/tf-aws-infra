@@ -52,9 +52,9 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "archive" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "archive" {
-  for_each = aws_s3_bucket_versioning.archive
+  for_each = aws_s3_bucket.archive
 
-  bucket = each.value.bucket
+  bucket = each.value.id
   rule {
     id     = "replaced-versions"
     status = "Enabled"
@@ -71,6 +71,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "archive" {
       days_after_initiation = 7
     }
   }
+
+  # Rules for replaced versions need versioning switched on first.
+  depends_on = [aws_s3_bucket_versioning.archive]
 }
 
 # Covers all S3 use of the account, because a budget can filter by service

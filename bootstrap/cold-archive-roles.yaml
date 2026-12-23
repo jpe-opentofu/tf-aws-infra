@@ -46,6 +46,7 @@ Resources:
                   - s3:GetLifecycleConfiguration
                   - s3:GetReplicationConfiguration
                   - s3:ListTagsForResource
+                  - s3:PutBucketNotification
                   - s3:PutBucketPublicAccessBlock
                   - s3:PutBucketTagging
                   - s3:PutBucketVersioning

@@ -15,4 +15,6 @@ tofu init -backend=false
 tofu validate
 ```
 
-Plans and applies run only in Terrakube.
+Plans and applies run only in Terrakube. The one exception is
+`bootstrap/cold-archive-roles`: it creates IAM roles, so it runs on a workstation
+with a short-lived admin session, and Terrakube keeps only its state.

@@ -1,9 +1,7 @@
 # The two access roles of the cold archive. The deployer manages the buckets and
 # their budget; the writer adds encrypted backups. Neither has any IAM right.
 #
-# This root runs on a workstation with a short-lived admin session from the
-# environment, so no Terrakube workspace holds an identity that can create
-# roles. Terrakube keeps only the state.
+# Applied by hand, state in Terrakube.
 terraform {
   required_version = ">= 1.10"
 
@@ -30,13 +28,11 @@ variable "aws_region" {
 variable "broker_user_name" {
   description = "Existing IAM user that may assume the roles"
   type        = string
-  default     = "openbao-sts-broker"
 }
 
 variable "boundary_policy_name" {
   description = "Existing permissions boundary attached to both roles"
   type        = string
-  default     = "openbao-iac-admin-boundary"
 }
 
 provider "aws" {

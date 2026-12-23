@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **archive:** declare the two access roles of the cold archive ([#3](https://github.com/jpe-opentofu/tf-aws-infra/issues/3)) ([3b85d7d](https://github.com/jpe-opentofu/tf-aws-infra/commit/3b85d7d2ee00b2551244b8332717fb11d922ed29))
+
 ## 0.1.0 (2026-12-20)
 
 

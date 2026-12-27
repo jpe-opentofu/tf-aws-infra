@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **github-events:** queue organization webhook events ([#5](https://github.com/jpe-opentofu/tf-aws-infra/issues/5)) ([fac2dfe](https://github.com/jpe-opentofu/tf-aws-infra/commit/fac2dfe9c9f3f60d7afb29376ee59d6cf3ed6fa9))
+
 ## [0.2.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 

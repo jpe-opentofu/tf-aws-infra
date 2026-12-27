@@ -49,6 +49,27 @@ locals {
   queue     = "arn:${local.partition}:sqs:${local.regional}:github-events"
 }
 
+resource "aws_kms_key" "github_events" {
+  description         = "Customer managed key for GitHub webhook resources"
+  enable_key_rotation = true
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "Enable account IAM policies"
+      Effect    = "Allow"
+      Principal = { AWS = "${local.iam}:root" }
+      Action    = "kms:*"
+      Resource  = "*"
+    }]
+  })
+}
+
+resource "aws_kms_alias" "github_events" {
+  name          = "alias/github-events"
+  target_key_id = aws_kms_key.github_events.key_id
+}
+
 resource "aws_iam_role" "deployer" {
   name                 = "github-events-deployer"
   permissions_boundary = local.boundary
@@ -115,6 +136,24 @@ resource "aws_iam_role_policy" "deployer" {
       {
         Effect   = "Allow"
         Action   = "ssm:DescribeParameters"
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt"]
+        Resource = aws_kms_key.github_events.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "kms:CreateGrant"
+        Resource = aws_kms_key.github_events.arn
+        Condition = {
+          Bool = { "kms:GrantIsForAWSResource" = true }
+        }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "kms:ListAliases"
         Resource = "*"
       }
     ]

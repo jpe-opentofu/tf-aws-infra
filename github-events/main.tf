@@ -53,6 +53,9 @@ provider "vault" {
 
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
+data "aws_kms_key" "github_events" {
+  key_id = "alias/github-events"
+}
 
 locals {
   name = "github-events"
@@ -65,21 +68,24 @@ resource "random_password" "hmac_secret" {
 }
 
 resource "aws_ssm_parameter" "hmac_secret" {
-  name  = "/${local.name}/hmac-secret"
-  type  = "SecureString"
-  value = random_password.hmac_secret.result
+  name   = "/${local.name}/hmac-secret"
+  type   = "SecureString"
+  value  = random_password.hmac_secret.result
+  key_id = data.aws_kms_key.github_events.arn
 }
 
 resource "aws_sqs_queue" "dlq" {
-  name                      = "${local.name}-dlq"
-  message_retention_seconds = 1209600
-  sqs_managed_sse_enabled   = true
+  name                              = "${local.name}-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = data.aws_kms_key.github_events.arn
+  kms_data_key_reuse_period_seconds = 3600
 }
 
 resource "aws_sqs_queue" "main" {
-  name                      = local.name
-  message_retention_seconds = 345600
-  sqs_managed_sse_enabled   = true
+  name                              = local.name
+  message_retention_seconds         = 345600
+  kms_master_key_id                 = data.aws_kms_key.github_events.arn
+  kms_data_key_reuse_period_seconds = 3600
 
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.dlq.arn
@@ -123,6 +129,11 @@ resource "aws_iam_role_policy" "producer" {
       },
       {
         Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = data.aws_kms_key.github_events.arn
+      },
+      {
+        Effect   = "Allow"
         Action   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
         Resource = "*"
       }
@@ -139,6 +150,10 @@ resource "aws_iam_role_policy" "consumer" {
       Effect   = "Allow"
       Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl"]
       Resource = aws_sqs_queue.main.arn
+      }, {
+      Effect   = "Allow"
+      Action   = "kms:Decrypt"
+      Resource = data.aws_kms_key.github_events.arn
     }]
   })
 }
@@ -150,8 +165,12 @@ data "archive_file" "intake" {
 }
 
 resource "aws_lambda_function" "intake" {
+  #checkov:skip=CKV_AWS_116: The URL calls the function synchronously; a failed delivery is answered with an error and GitHub keeps it for a redelivery.
+  #checkov:skip=CKV_AWS_117: The function reaches only public AWS endpoints, no private resource.
+  #checkov:skip=CKV_AWS_272: The code comes from this repository through the reviewed plan; no other publisher exists.
   function_name                  = local.name
   role                           = aws_iam_role.runtime["producer"].arn
+  kms_key_arn                    = data.aws_kms_key.github_events.arn
   runtime                        = "python3.13"
   handler                        = "handler.handler"
   filename                       = data.archive_file.intake.output_path
@@ -176,6 +195,7 @@ resource "aws_lambda_function" "intake" {
 }
 
 resource "aws_lambda_function_url" "intake" {
+  #checkov:skip=CKV_AWS_258: GitHub cannot sign with IAM; the function checks the HMAC signature of every delivery.
   function_name      = aws_lambda_function.intake.function_name
   authorization_type = "NONE"
 }

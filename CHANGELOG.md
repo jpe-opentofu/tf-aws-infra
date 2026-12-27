@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* **github-events:** publish the queue's address ([#7](https://github.com/jpe-opentofu/tf-aws-infra/issues/7)) ([9d53658](https://github.com/jpe-opentofu/tf-aws-infra/commit/9d536581e7aa81061fb27eef2ee3501f91ecda0e))
+
 ## [0.3.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.2.0...v0.3.0) (2026-12-27)
 
 

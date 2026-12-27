@@ -207,7 +207,10 @@ resource "vault_kv_secret_v2" "signing" {
 }
 
 resource "vault_kv_secret_v2" "endpoint" {
-  mount     = "config"
-  name      = var.vault_secret_path
-  data_json = jsonencode({ function_url = aws_lambda_function_url.intake.function_url })
+  mount = "config"
+  name  = var.vault_secret_path
+  data_json = jsonencode({
+    function_url = aws_lambda_function_url.intake.function_url
+    queue_url    = aws_sqs_queue.main.url
+  })
 }

@@ -47,7 +47,6 @@ locals {
   roles     = [local.producer, "${local.iam}:role/github-events-consumer"]
   regional  = "${var.aws_region}:${local.account}"
   queue     = "arn:${local.partition}:sqs:${local.regional}:github-events"
-  log_group = "arn:${local.partition}:logs:${local.regional}:log-group:/aws/lambda/github-events"
 }
 
 resource "aws_iam_role" "deployer" {
@@ -115,8 +114,8 @@ resource "aws_iam_role_policy" "deployer" {
       },
       {
         Effect   = "Allow"
-        Action   = ["logs:CreateLogGroup", "logs:PutRetentionPolicy", "logs:ListTagsForResource", "logs:DeleteLogGroup"]
-        Resource = [local.log_group, "${local.log_group}:*"]
+        Action   = "ssm:DescribeParameters"
+        Resource = "*"
       }
     ]
   })

@@ -87,11 +87,6 @@ resource "aws_sqs_queue" "main" {
   })
 }
 
-resource "aws_cloudwatch_log_group" "intake" {
-  name              = "/aws/lambda/${local.name}"
-  retention_in_days = 7
-}
-
 resource "aws_iam_role" "runtime" {
   for_each = {
     producer = { Service = "lambda.amazonaws.com" }
@@ -128,8 +123,8 @@ resource "aws_iam_role_policy" "producer" {
       },
       {
         Effect   = "Allow"
-        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-        Resource = "${aws_cloudwatch_log_group.intake.arn}:*"
+        Action   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
+        Resource = "*"
       }
     ]
   })
@@ -164,6 +159,11 @@ resource "aws_lambda_function" "intake" {
   timeout                        = 10
   memory_size                    = 128
   reserved_concurrent_executions = 5
+
+  # Traces carry the errors, so the function has no log group.
+  tracing_config {
+    mode = "Active"
+  }
 
   environment {
     variables = {

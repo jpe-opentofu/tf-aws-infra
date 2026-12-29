@@ -13,6 +13,7 @@ terraform {
 # overwrites an object.
 resource "aws_s3_bucket" "archive" {
   #checkov:skip=CKV_AWS_144: The bucket is itself the second copy of write-once files; the first copy is in another store.
+  #checkov:skip=CKV_AWS_145: The files are encrypted before the upload, so S3 encrypts with its own keys and no KMS key is needed.
   #checkov:skip=CKV_AWS_18: Access needs a short-lived session from OpenBao, whose audit log records every session it issues.
   for_each = var.bucket_names
 
@@ -51,9 +52,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "archive" {
   bucket = each.value.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "aws:kms"
+      sse_algorithm = "AES256"
     }
-    bucket_key_enabled = true
   }
 }
 

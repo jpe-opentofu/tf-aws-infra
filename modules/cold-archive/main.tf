@@ -12,9 +12,14 @@ terraform {
 # The writer cannot delete, and versioning keeps the earlier copy when it
 # overwrites an object.
 resource "aws_s3_bucket" "archive" {
+  #checkov:skip=CKV_AWS_144: The bucket is itself the second copy of write-once files; the first copy is in another store.
+  #checkov:skip=CKV_AWS_18: Access needs a short-lived session from OpenBao, whose audit log records every session it issues.
   for_each = var.bucket_names
 
   bucket = each.value
+
+  # The cost alarm exists before the first bucket does.
+  depends_on = [aws_budgets_budget.s3]
 
   lifecycle {
     prevent_destroy = true

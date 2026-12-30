@@ -63,10 +63,37 @@ locals {
   name   = "github-audit-log"
   iam    = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}"
   issuer = "oidc-configuration.audit-log.githubusercontent.com"
+
+  # Policy statements of both buckets.
+  deny = {
+    for name, arn in { archive = aws_s3_bucket.archive.arn, access = aws_s3_bucket.access.arn } : name => [
+      {
+        Sid       = "DenyPlainHttp"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource  = [arn, "${arn}/*"]
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+      {
+        # Expiry by the lifecycle rule is S3's own and not affected.
+        Sid       = "DenyDeletionAndUnlocking"
+        Effect    = "Deny"
+        Principal = "*"
+        Action = [
+          "s3:BypassGovernanceRetention",
+          "s3:DeleteObject",
+          "s3:DeleteObjectVersion",
+          "s3:PutObjectLegalHold",
+          "s3:PutObjectRetention",
+        ]
+        Resource = "${arn}/*"
+      },
+    ]
+  }
 }
 
 resource "aws_s3_bucket" "archive" {
-  #checkov:skip=CKV_AWS_18: One role can read and nobody can delete, so a second bucket for access logs adds little.
   #checkov:skip=CKV_AWS_144: The search copy is the second copy; replication would double the cost.
   #checkov:skip=CKV_AWS_145: S3-managed keys encrypt at no cost, and no deleted key can make the archive unreadable.
   bucket              = var.bucket_name
@@ -132,33 +159,91 @@ resource "aws_s3_bucket_lifecycle_configuration" "archive" {
 resource "aws_s3_bucket_policy" "archive" {
   bucket = aws_s3_bucket.archive.id
   policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid       = "DenyPlainHttp"
-        Effect    = "Deny"
-        Principal = "*"
-        Action    = "s3:*"
-        Resource  = [aws_s3_bucket.archive.arn, "${aws_s3_bucket.archive.arn}/*"]
-        Condition = { Bool = { "aws:SecureTransport" = "false" } }
-      },
-      {
-        # Expiry by the lifecycle rule is S3's own and not affected.
-        Sid       = "DenyDeletionAndUnlocking"
-        Effect    = "Deny"
-        Principal = "*"
-        Action = [
-          "s3:BypassGovernanceRetention",
-          "s3:DeleteObject",
-          "s3:DeleteObjectVersion",
-          "s3:PutObjectLegalHold",
-          "s3:PutObjectRetention",
-        ]
-        Resource = "${aws_s3_bucket.archive.arn}/*"
-      },
-    ]
+    Version   = "2012-10-17"
+    Statement = local.deny["archive"]
   })
   depends_on = [aws_s3_bucket_public_access_block.archive]
+}
+
+# Who read the archive. S3 cannot deliver access logs into a bucket with a default lock.
+#trivy:ignore:AWS-0089
+resource "aws_s3_bucket" "access" {
+  #checkov:skip=CKV_AWS_18: This bucket receives the access logs; logging it into itself would never end.
+  #checkov:skip=CKV_AWS_144: One copy is enough for access logs; replication would double the cost.
+  #checkov:skip=CKV_AWS_145: S3-managed keys encrypt at no cost, and no deleted key can make the logs unreadable.
+  #checkov:skip=CKV2_AWS_62: Nothing reads a new access log at once, so no notice is needed.
+  bucket = "${var.bucket_name}-access"
+}
+
+resource "aws_s3_bucket_public_access_block" "access" {
+  bucket                  = aws_s3_bucket.access.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "access" {
+  bucket = aws_s3_bucket.access.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# S3-managed keys encrypt at no cost, and no deleted key can make the logs unreadable.
+#trivy:ignore:AWS-0132
+resource "aws_s3_bucket_server_side_encryption_configuration" "access" {
+  bucket = aws_s3_bucket.access.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "access" {
+  bucket = aws_s3_bucket.access.id
+  rule {
+    id     = "expire"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = var.retention_days
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+  depends_on = [aws_s3_bucket_versioning.access]
+}
+
+resource "aws_s3_bucket_policy" "access" {
+  bucket = aws_s3_bucket.access.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat(local.deny["access"], [{
+      Sid       = "AllowAccessLogDelivery"
+      Effect    = "Allow"
+      Principal = { Service = "logging.s3.amazonaws.com" }
+      Action    = "s3:PutObject"
+      Resource  = "${aws_s3_bucket.access.arn}/*"
+      Condition = {
+        ArnEquals    = { "aws:SourceArn" = aws_s3_bucket.archive.arn }
+        StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.current.account_id }
+      }
+    }])
+  })
+  depends_on = [aws_s3_bucket_public_access_block.access]
+}
+
+resource "aws_s3_bucket_logging" "archive" {
+  bucket        = aws_s3_bucket.archive.id
+  target_bucket = aws_s3_bucket.access.id
+  target_prefix = "archive/"
+  depends_on    = [aws_s3_bucket_policy.access]
 }
 
 resource "aws_sqs_queue" "failed" {

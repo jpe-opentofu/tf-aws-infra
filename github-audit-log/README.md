@@ -4,6 +4,7 @@ GitHub streams the enterprise audit log into a locked S3 bucket. S3 puts a notic
 `github-audit-log` queue, and one reader polls the queue and fetches the files. Nothing connects inward.
 
 - GitHub signs in with OpenID Connect and can only add files.
+- S3 writes who read the archive into a second bucket, `<bucket_name>-access`.
 - The reader can only read files and remove their notices. After five failed reads a notice moves to
   `github-audit-log-dlq`.
 - Each file is locked for `retention_days` and then deleted. The bucket policy refuses deletion and unlocking to

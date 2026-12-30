@@ -88,6 +88,8 @@ resource "aws_s3_bucket_versioning" "archive" {
   }
 }
 
+# S3-managed keys encrypt at no cost, and no deleted key can make the archive unreadable.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "archive" {
   bucket = aws_s3_bucket.archive.id
   rule {

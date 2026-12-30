@@ -15,5 +15,5 @@ tofu init -backend=false
 tofu validate
 ```
 
-Plans and applies run only in Terrakube, except `bootstrap/cold-archive-roles`:
-applied by hand, state in Terrakube.
+Plans and applies run only in Terrakube, except `bootstrap/cold-archive-roles`
+and `github-audit-log`: applied by hand, state in Terrakube.

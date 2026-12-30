@@ -51,8 +51,32 @@ variable "retention_days" {
   default     = 400
 }
 
+variable "group" {
+  description = "Group that owns the parts, set as their Group tag"
+  type        = string
+  default     = "security"
+
+  validation {
+    condition = contains([
+      "proxmox", "networking", "security", "database", "storage", "cicd", "observability", "productivity",
+      "llm", "hermes", "agents", "automation", "media", "smarthome", "business", "workstation",
+    ], var.group)
+    error_message = "The group must be one of the 16 groups."
+  }
+}
+
 provider "aws" {
   region = var.aws_region
+
+  default_tags {
+    tags = {
+      Group       = var.group
+      Application = "github"
+      Purpose     = "audit"
+      Environment = "production"
+      ManagedBy   = "OpenTofu"
+    }
+  }
 }
 
 data "aws_caller_identity" "current" {}

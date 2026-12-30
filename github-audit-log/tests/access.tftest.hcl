@@ -50,3 +50,13 @@ run "github_adds_and_the_reader_reads" {
     error_message = "A file expires when its lock ends."
   }
 }
+
+run "an_unknown_group_is_refused" {
+  command = plan
+
+  variables {
+    group = "example"
+  }
+
+  expect_failures = [var.group]
+}

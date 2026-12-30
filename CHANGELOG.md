@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **github-audit-log:** add a locked archive for the enterprise audit log ([#10](https://github.com/jpe-opentofu/tf-aws-infra/issues/10)) ([3543089](https://github.com/jpe-opentofu/tf-aws-infra/commit/35430890a31319891d1cb68ad492b9a5d966b92c))
+
 ## [0.4.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 

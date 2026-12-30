@@ -292,11 +292,6 @@ resource "aws_s3_bucket_notification" "archive" {
   depends_on = [aws_sqs_queue_policy.files]
 }
 
-resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://${local.issuer}"
-  client_id_list = ["sts.amazonaws.com"]
-}
-
 resource "aws_iam_role" "writer" {
   name                 = "${local.name}-writer"
   description          = "GitHub adds audit log files"
@@ -305,7 +300,7 @@ resource "aws_iam_role" "writer" {
     Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
-      Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+      Principal = { Federated = "${local.iam}:oidc-provider/${local.issuer}" }
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = {

@@ -10,8 +10,11 @@ GitHub streams the enterprise audit log into a locked S3 bucket. S3 puts a notic
 - Each file is locked for `retention_days` and then deleted. The bucket policy refuses deletion and unlocking to
   everyone.
 
-Set up the stream after the apply: in the enterprise settings, open **Audit log > Log streaming > Configure stream >
-Amazon S3**, choose **OpenID Connect**, and enter the three values of the `github_stream` output. **Check
-endpoint** must succeed before you save.
+The account owner adds GitHub's login provider once by hand, in IAM under **Identity providers**: type OpenID
+Connect, URL `https://oidc-configuration.audit-log.githubusercontent.com`, audience `sts.amazonaws.com`.
+
+Set up the stream after that and the apply: in the enterprise settings, open **Audit log > Log streaming >
+Configure stream > Amazon S3**, choose **OpenID Connect**, and enter the three values of the `github_stream` output.
+**Check endpoint** must succeed before you save.
 
 Run `tofu test` for the offline test.

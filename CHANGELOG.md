@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* **github-audit-log:** tag every part of the archive ([#14](https://github.com/jpe-opentofu/tf-aws-infra/issues/14)) ([32d6c19](https://github.com/jpe-opentofu/tf-aws-infra/commit/32d6c19f8b7110538de86eaebc232db0a99f04d0))
+
 ## [0.6.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 

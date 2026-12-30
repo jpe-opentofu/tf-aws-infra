@@ -19,6 +19,15 @@ resource "aws_s3_bucket" "archive" {
 
   bucket = each.value
 
+  # Set here and not in the provider: the access role may tag buckets only.
+  tags = {
+    Group       = "storage"
+    Application = "restic"
+    Purpose     = "backup"
+    Environment = "production"
+    ManagedBy   = "OpenTofu"
+  }
+
   # The cost alarm exists before the first bucket does.
   depends_on = [aws_budgets_budget.s3]
 

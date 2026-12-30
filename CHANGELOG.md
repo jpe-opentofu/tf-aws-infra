@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.7.0...v0.8.0) (2026-12-30)
+
+
+### Features
+
+* **archive:** add encrypted long-term archive buckets, off by default ([#9](https://github.com/jpe-opentofu/tf-aws-infra/issues/9)) ([ce809fa](https://github.com/jpe-opentofu/tf-aws-infra/commit/ce809fa272a58ff83bfee9bcdf7e2f64509a30a7))
+
 ## [0.7.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 

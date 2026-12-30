@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* **github-audit-log:** use the login provider that the account owner adds ([#12](https://github.com/jpe-opentofu/tf-aws-infra/issues/12)) ([26e4bac](https://github.com/jpe-opentofu/tf-aws-infra/commit/26e4bacbd930b5e36fe28a85b06e789e5e85a048))
+
 ## [0.5.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 

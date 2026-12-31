@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.9.0...v0.10.0) (2026-12-31)
+
+
+### Features
+
+* **audit-archives:** keep the audit archives for three years ([#19](https://github.com/jpe-opentofu/tf-aws-infra/issues/19)) ([959a7fb](https://github.com/jpe-opentofu/tf-aws-infra/commit/959a7fbcafc0c5b7e94b54a8689ecf17ed3b8ae4))
+
 ## [0.9.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.8.0...v0.9.0) (2026-12-30)
 
 

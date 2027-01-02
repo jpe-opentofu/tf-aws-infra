@@ -31,12 +31,6 @@ variable "openbao_aws_ttl" {
 
 # Route53 Configuration
 
-variable "enable_route53_dns" {
-  description = "Enable Route53 DNS record management"
-  type        = bool
-  default     = true
-}
-
 variable "route53_zone_id" {
   description = "Route53 hosted zone ID for DNS record management"
   type        = string
@@ -47,48 +41,8 @@ variable "route53_zone_id" {
   }
 }
 
-# Proxmox integration values are non-secret Terrakube workspace inputs.
-
-variable "proxmox_domain" {
-  description = "Fully qualified domain name for Proxmox VE UI (e.g., pve.example.com)"
-  type        = string
-
-  validation {
-    condition     = can(regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$", var.proxmox_domain))
-    error_message = "Proxmox domain must be a valid fully qualified domain name."
-  }
-}
-
-variable "proxmox_ip_address" {
-  description = "Legacy single IP address of a Proxmox VE host. Used only when proxmox_ip_addresses is empty."
-  type        = string
-  default     = ""
-
-  validation {
-    condition     = var.proxmox_ip_address == "" || can(cidrnetmask("${var.proxmox_ip_address}/32"))
-    error_message = "Proxmox IP address must be a valid IPv4 address."
-  }
-}
-
-variable "proxmox_ip_addresses" {
-  description = "IP addresses of active Proxmox VE API endpoints for the shared Proxmox UI/API DNS record."
-  type        = list(string)
-  default     = []
-
-  validation {
-    condition     = alltrue([for ip in var.proxmox_ip_addresses : can(cidrnetmask("${ip}/32"))])
-    error_message = "Every Proxmox IP address must be a valid IPv4 address."
-  }
-}
-
-variable "publish_proxmox_public_a" {
-  description = "Publish the pve apex A record (RFC1918 node IPs) in the PUBLIC Route53 zone. Default false: internal clients resolve pve.<domain> via Technitium, so publishing it here only leaks internal IPs."
-  type        = bool
-  default     = false
-}
-
 variable "dns_ttl" {
-  description = "DNS TTL in seconds for the A record"
+  description = "DNS TTL of the records in seconds"
   type        = number
   default     = 300
 
@@ -133,56 +87,6 @@ variable "route53_a_records" {
     ])
     error_message = "Every A-record entry must be a single record label mapped to a valid IPv4 address."
   }
-}
-
-# ACME DNS-01 IAM policy (deployer-managed, off by default)
-
-variable "enable_acme_iam" {
-  description = "Enable management of the scoped ACME DNS-01 IAM group/policy. Off by default so merging this change does nothing until the bootstrap deployer role exists."
-  type        = bool
-  default     = false
-}
-
-variable "openbao_acme_iam_role" {
-  description = "OpenBao AWS role that mints the tightly bounded ACME-IAM-deployer session, separate from openbao_aws_role"
-  type        = string
-  default     = "tf-acme-iam"
-}
-
-variable "acme_iam_user_name" {
-  description = "Name of the existing IAM user used by ACME DNS-01 clients (e.g. Traefik lego). Required when enable_acme_iam is true; never created by this configuration."
-  type        = string
-  default     = ""
-
-  validation {
-    condition     = !var.enable_acme_iam || can(regex("^acme-[a-z0-9-]+$", var.acme_iam_user_name))
-    error_message = "acme_iam_user_name must start with 'acme-' and be set when enable_acme_iam is true."
-  }
-}
-
-variable "acme_iam_group_name" {
-  description = "Name of the IAM group this module creates to carry the scoped ACME DNS-01 policy"
-  type        = string
-  default     = "acme-dns01"
-}
-
-variable "acme_route53_zone_ids" {
-  description = "Route53 hosted zone IDs the ACME DNS-01 group may write _acme-challenge TXT records in (e.g. the parent zone and the ingress zone). Required when enable_acme_iam is true."
-  type        = list(string)
-  default     = []
-
-  validation {
-    condition     = !var.enable_acme_iam || length(var.acme_route53_zone_ids) > 0
-    error_message = "acme_route53_zone_ids must contain at least one zone ID when enable_acme_iam is true."
-  }
-}
-
-# General
-
-variable "environment" {
-  description = "Environment name for tagging and organization"
-  type        = string
-  default     = "homelab"
 }
 
 # Cold archive

@@ -17,8 +17,8 @@ jobs:
     uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
     with:
       profile: tofu
-      tofu_ci: true
-      tofu_working_directories: '[".", "modules/acme-iam", "modules/cold-archive", "bootstrap/cold-archive-roles", "github-audit-log", "aws-audit-log"]'
+      tofu_working_directories: '[".", "modules/cold-archive", "bootstrap/cold-archive-roles", "bootstrap/github-events-role", "github-events", "github-audit-log", "aws-audit-log"]'
       tofu_test: true
       tofu_security_scan: true
       workflow_lint: true
+      test_command: python3 -m unittest discover -s github-events/lambda

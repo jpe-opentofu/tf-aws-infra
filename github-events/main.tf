@@ -27,7 +27,6 @@ terraform {
   }
 }
 
-# Terrakube exchanges its per-run workload identity for VAULT_TOKEN.
 provider "vault" {
   skip_child_token = true
 }

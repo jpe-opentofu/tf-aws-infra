@@ -119,15 +119,9 @@ resource "aws_s3_bucket_object_lock_configuration" "archive" {
 resource "aws_s3_bucket_lifecycle_configuration" "archive" {
   bucket = aws_s3_bucket.archive.id
   rule {
-    id     = "expire"
+    id     = "abort-incomplete-uploads"
     status = "Enabled"
     filter {}
-    expiration {
-      days = var.retention_days
-    }
-    noncurrent_version_expiration {
-      noncurrent_days = 1
-    }
     abort_incomplete_multipart_upload {
       days_after_initiation = 1
     }
@@ -205,15 +199,9 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "access" {
 resource "aws_s3_bucket_lifecycle_configuration" "access" {
   bucket = aws_s3_bucket.access.id
   rule {
-    id     = "expire"
+    id     = "abort-incomplete-uploads"
     status = "Enabled"
     filter {}
-    expiration {
-      days = var.retention_days
-    }
-    noncurrent_version_expiration {
-      noncurrent_days = 1
-    }
     abort_incomplete_multipart_upload {
       days_after_initiation = 1
     }

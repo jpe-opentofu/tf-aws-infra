@@ -25,7 +25,7 @@ variable "boundary_policy_name" {
 }
 
 variable "retention_days" {
-  description = "Days each file is locked. It is deleted after them"
+  description = "Days each new file is locked"
   type        = number
   default     = 1095
 }

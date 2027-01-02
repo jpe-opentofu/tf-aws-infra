@@ -7,8 +7,14 @@ each log file on the `aws-audit-log` queue, and one reader polls the queue and f
 - S3 writes who read the archive into a second bucket, `<bucket_name>-access`.
 - The reader can only read files and remove their notices. After five failed reads a notice moves to
   `aws-audit-log-dlq`.
-- Each file is locked for `retention_days` and then deleted. The bucket policy refuses deletion and unlocking to
+- Each new file is locked for `retention_days`. No file expires. The bucket policy refuses deletion and unlocking to
   everyone.
+
+## Installation
+
+Run `tofu init` in this folder.
+
+## Usage
 
 The budget sends an email when all parts with the tag `Purpose=audit` cost more than `monthly_budget_usd` in a month.
 It counts nothing until the account owner activates the tag `Purpose` in the billing console, under

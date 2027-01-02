@@ -7,8 +7,14 @@ GitHub streams the enterprise audit log into a locked S3 bucket. S3 puts a notic
 - S3 writes who read the archive into a second bucket, `<bucket_name>-access`.
 - The reader can only read files and remove their notices. After five failed reads a notice moves to
   `github-audit-log-dlq`.
-- Each file is locked for `retention_days` and then deleted. The bucket policy refuses deletion and unlocking to
+- Each new file is locked for `retention_days`. No file expires. The bucket policy refuses deletion and unlocking to
   everyone.
+
+## Installation
+
+Run `tofu init` in this folder.
+
+## Usage
 
 The account owner adds GitHub's login provider once by hand, in IAM under **Identity providers**: type OpenID
 Connect, URL `https://oidc-configuration.audit-log.githubusercontent.com`, audience `sts.amazonaws.com`.

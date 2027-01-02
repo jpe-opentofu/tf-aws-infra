@@ -44,11 +44,17 @@ run "only_this_trail_adds_and_the_reader_reads" {
     error_message = "The reader may not write to the bucket."
   }
   assert {
-    condition = (
-      aws_s3_bucket_object_lock_configuration.archive.rule[0].default_retention[0].days ==
-      aws_s3_bucket_lifecycle_configuration.archive.rule[0].expiration[0].days
-    )
-    error_message = "A file expires when its lock ends."
+    condition = alltrue([
+      for rule in concat(
+        aws_s3_bucket_lifecycle_configuration.archive.rule,
+        aws_s3_bucket_lifecycle_configuration.access.rule,
+      ) : length(rule.expiration) == 0 && length(rule.noncurrent_version_expiration) == 0
+    ])
+    error_message = "No file expires."
+  }
+  assert {
+    condition     = aws_s3_bucket_object_lock_configuration.archive.rule[0].default_retention[0].days == var.retention_days
+    error_message = "A new file is locked for retention_days."
   }
 }
 

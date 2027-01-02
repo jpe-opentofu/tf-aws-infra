@@ -1,114 +1,41 @@
-# Terraform files
+# OpenTofu
 .terraform/
 *.tfstate
 *.tfstate.*
-*.tfstate.backup
-crash.log
 *.tfvars
 *.tfvars.json
-# Specifically protect local configuration
-terraform.tfvars
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
-.terraformrc
-terraform.rc
+crash.log
+*override.tf*
 
-# Terraform lock file - include this for consistency
-# Uncomment to exclude if needed for different provider versions across environments
-# .terraform.lock.hcl
-
-# SSH keys and certificates
+# Environment files, keys and private settings
+.env
+.env.*
+!.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+id_*
 *_rsa*
 *_dsa*
 *_ecdsa*
 *_ed25519*
-id_rsa*
-id_dsa*
-id_ecdsa*
-id_ed25519*
 *.crt
-*.p12
-*.pfx
-
-# AWS credentials and config
+.terraformrc
+terraform.rc
 .aws/
-aws-credentials
 *.aws
-
-# Environment files
-.env
-.env.*
-!.env.example
-
+.mcp.json
+deployment.json
+*_LOCAL.md
+*.local.*
 SECRETS_SETUP.md
-
-# Environment-specific documentation (contains sensitive setup info)
 docs/DOPPLER.md
 docs/secrets-management.md
 
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-Thumbs.db
-
-# OS specific files
-*.log
-*.tmp
-*.temp
-.cache/
-
-# Backup files
-*.bak
-*.backup
-*.orig
-
-# Local development files
-local/
-temp/
-tmp/
-.local/
-.docs/
-
-# Local context files with sensitive data (never commit)
-# Note: Real infrastructure context is maintained in a separate private repository
-*_LOCAL.md
-*.local.*
-
-# Ansible files
-.ansible/
-ansible/inventory/hosts.yml
-ansible/.molecule/
-ansible/roles/*/.molecule/
-*.retry
-
-# Timing script results (don't commit execution measurements)
-scripts/timing-results.txt
-
-# direnv cache (nix-direnv)
+# Local state
 .direnv/
-
-# Shared AI workflow runtime checkout (checked out by CI into .ai-workflows/ at runtime)
-.ai-workflows/
-
-# Claude Code repo-scoped MCP server config. NOT committed because it
-# auto-executes on agent load — committing would silently spawn the listed
-# MCP servers (terraform-mcp-server, bunx-fetched AWS tools, etc.) for every
-# contributor without review or version pinning. Contributors who want MCP
-# tooling in this repo should create their own .mcp.json locally.
-.mcp.json
-
-# Live deployment config — contains real node names, VM inventory, and ZFS pool names.
-# Private desired-state input — lives in the on-prem `s3` store, fetched by terragrunt
-# (see agentsmd/rules/infra/deployment-json-source-of-truth.md). Repo keeps only the example.
-deployment.json
+.worktrees/
 
 # ---------------------------------------------------------------------
 # dryvist org-default: secrets, credentials & AI-assistant local state

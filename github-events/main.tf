@@ -10,19 +10,19 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "6.75.0"
     }
     archive = {
       source  = "hashicorp/archive"
-      version = "~> 2.4"
+      version = "2.8.1"
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "3.9.1"
     }
     vault = {
       source  = "hashicorp/vault"
-      version = "~> 5.10"
+      version = "5.14.0"
     }
   }
 }
@@ -39,7 +39,7 @@ variable "boundary_policy_name" {
 }
 
 variable "vault_secret_path" {
-  description = "KV v2 subpath for the signing secret and function URL"
+  description = "KV v2 subpath for the signing secret, the function URL and the queue URL"
   type        = string
 }
 

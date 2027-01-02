@@ -17,6 +17,7 @@ crash.log
 *.pfx
 id_*
 *_rsa*
+*_dsa*
 *_ecdsa*
 *_ed25519*
 *.crt

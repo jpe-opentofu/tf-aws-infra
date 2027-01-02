@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.10.0...v0.10.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **github-events:** take AWS credentials from the secrets engine ([#24](https://github.com/jpe-opentofu/tf-aws-infra/issues/24)) ([3414765](https://github.com/jpe-opentofu/tf-aws-infra/commit/34147651a8aeb6c84c400b4d2759a05f03bc9b25))
+
 ## [0.10.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.9.0...v0.10.0) (2026-12-31)
 
 

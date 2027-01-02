@@ -19,52 +19,6 @@ terraform {
   }
 }
 
-variable "aws_region" {
-  description = "AWS region of the bucket and the queue"
-  type        = string
-  default     = "us-east-2"
-}
-
-variable "bucket_name" {
-  description = "Globally unique name of the archive bucket"
-  type        = string
-}
-
-variable "enterprise_slug" {
-  description = "GitHub enterprise slug as in its URL, case-sensitive"
-  type        = string
-}
-
-variable "broker_user_name" {
-  description = "Existing IAM user that may assume the reader role"
-  type        = string
-}
-
-variable "boundary_policy_name" {
-  description = "Existing permissions boundary attached to both roles"
-  type        = string
-}
-
-variable "retention_days" {
-  description = "Days each file is locked. It is deleted after them"
-  type        = number
-  default     = 1095
-}
-
-variable "group" {
-  description = "Group that owns the parts, set as their Group tag"
-  type        = string
-  default     = "security"
-
-  validation {
-    condition = contains([
-      "proxmox", "networking", "security", "database", "storage", "cicd", "observability", "productivity",
-      "llm", "hermes", "agents", "automation", "media", "smarthome", "business", "workstation",
-    ], var.group)
-    error_message = "The group must be one of the 16 groups."
-  }
-}
-
 provider "aws" {
   region = var.aws_region
 
@@ -384,18 +338,4 @@ resource "aws_iam_role_policy" "reader" {
       },
     ]
   })
-}
-
-output "github_stream" {
-  description = "The three values for GitHub's Amazon S3 stream form with OpenID Connect"
-  value = {
-    region   = var.aws_region
-    bucket   = aws_s3_bucket.archive.bucket
-    arn_role = aws_iam_role.writer.arn
-  }
-}
-
-output "reader" {
-  description = "Role and queue for the reader"
-  value       = { role_arn = aws_iam_role.reader.arn, queue_url = aws_sqs_queue.files.url }
 }

@@ -19,22 +19,6 @@ terraform {
   }
 }
 
-variable "aws_region" {
-  description = "AWS region of the provider session"
-  type        = string
-  default     = "us-east-2"
-}
-
-variable "broker_user_name" {
-  description = "Existing IAM user that may assume the roles"
-  type        = string
-}
-
-variable "boundary_policy_name" {
-  description = "Existing permissions boundary attached to both roles"
-  type        = string
-}
-
 provider "aws" {
   region = var.aws_region
 }
@@ -139,9 +123,4 @@ resource "aws_iam_role_policy" "this" {
   name   = "cold-archive-${each.key}"
   role   = aws_iam_role.this[each.key].name
   policy = jsonencode({ Version = "2012-10-17", Statement = each.value.statements })
-}
-
-output "role_arns" {
-  description = "ARNs of the two roles, for the matching OpenBao AWS roles"
-  value       = { for name, role in aws_iam_role.this : name => role.arn }
 }

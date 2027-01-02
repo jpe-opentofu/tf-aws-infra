@@ -27,12 +27,22 @@ terraform {
   }
 }
 
-provider "aws" {
+provider "vault" {
+  skip_child_token = true
+}
+
+ephemeral "vault_aws_access_credentials" "deployer" {
+  mount  = "aws"
+  role   = "github-events-deployer"
+  type   = "sts"
   region = var.aws_region
 }
 
-provider "vault" {
-  skip_child_token = true
+provider "aws" {
+  region     = var.aws_region
+  access_key = ephemeral.vault_aws_access_credentials.deployer.access_key
+  secret_key = ephemeral.vault_aws_access_credentials.deployer.secret_key
+  token      = ephemeral.vault_aws_access_credentials.deployer.security_token
 }
 
 data "aws_caller_identity" "current" {}

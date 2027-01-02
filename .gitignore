@@ -16,6 +16,10 @@ crash.log
 *.p12
 *.pfx
 id_*
+*_rsa*
+*_ecdsa*
+*_ed25519*
+*.crt
 
 # Local state
 .direnv/

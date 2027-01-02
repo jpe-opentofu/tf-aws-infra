@@ -85,16 +85,6 @@ resource "aws_route53_record" "service_a_records" {
   records = [each.value]
 }
 
-moved {
-  from = module.route53_records[0].aws_route53_record.service_cnames
-  to   = aws_route53_record.service_cnames
-}
-
-moved {
-  from = module.route53_records[0].aws_route53_record.service_a_records
-  to   = aws_route53_record.service_a_records
-}
-
 # Cold archive buckets for encrypted backups. bootstrap/cold-archive-roles
 # creates the two access roles; the flag stays off until they exist.
 module "cold_archive" {

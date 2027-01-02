@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.10.1...v0.11.0) (2027-01-02)
+
+
+### Features
+
+* **audit-archives:** keep audit log files without expiry ([#26](https://github.com/jpe-opentofu/tf-aws-infra/issues/26)) ([53a5792](https://github.com/jpe-opentofu/tf-aws-infra/commit/53a5792522ee94cff3f2cf55aa5d7db9b7782ce8))
+
 ## [0.10.1](https://github.com/jpe-opentofu/tf-aws-infra/compare/v0.10.0...v0.10.1) (2027-01-02)
 
 
